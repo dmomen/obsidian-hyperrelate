@@ -1,3 +1,4 @@
+import { createNullRecord, isUnknownArray } from "./model";
 import type {
 	DirectedWriteJournal,
 	HyperRelateSettings,
@@ -46,6 +47,9 @@ const stringArray = (value: unknown, fallback: Array<string>): Array<string> =>
 	Array.isArray(value)
 		? value.filter((item): item is string => typeof item === "string")
 		: [...fallback];
+
+const isStringArray = (value: unknown): value is Array<string> =>
+	Array.isArray(value) && value.every((item) => typeof item === "string");
 
 const booleanValue = (value: unknown, fallback: boolean): boolean =>
 	typeof value === "boolean" ? value : fallback;
@@ -175,7 +179,7 @@ export const normalizeExpansion = (
 		return {};
 	}
 
-	const expansion: Record<string, StoredExpansionState> = Object.create(null);
+	const expansion = createNullRecord<StoredExpansionState>();
 	for (const [path, state] of Object.entries(value)) {
 		if (!isRecord(state)) {
 			continue;
@@ -208,11 +212,9 @@ export const normalizeWriteJournals = (value: unknown): Array<DirectedWriteJourn
 			!candidate.property ||
 			(candidate.operation !== "create" && candidate.operation !== "link" && candidate.operation !== "unlink") ||
 			typeof candidate.created !== "boolean" ||
-			!Array.isArray(candidate.createTargets) ||
-			!candidate.createTargets.every((path) => typeof path === "string") ||
-			!Array.isArray(candidate.completedSources) ||
-			!candidate.completedSources.every((path) => typeof path === "string") ||
-			!Array.isArray(candidate.changes)
+			!isStringArray(candidate.createTargets) ||
+			!isStringArray(candidate.completedSources) ||
+			!isUnknownArray(candidate.changes)
 		) {
 			continue;
 		}
@@ -221,8 +223,8 @@ export const normalizeWriteJournals = (value: unknown): Array<DirectedWriteJourn
 				!isRecord(change) ||
 				typeof change.sourcePath !== "string" ||
 				!change.sourcePath ||
-				!Array.isArray(change.targetPaths) ||
-				!change.targetPaths.every((path) => typeof path === "string" && path.length > 0)
+				!isStringArray(change.targetPaths) ||
+				!change.targetPaths.every((path) => path.length > 0)
 			) {
 				return [];
 			}

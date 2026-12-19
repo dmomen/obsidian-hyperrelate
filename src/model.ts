@@ -1,5 +1,10 @@
 export type UnknownRecord = Record<string, unknown>;
 
+export const createNullRecord = <TValue>(): Record<string, TValue> =>
+	Object.create(null) as Record<string, TValue>;
+
+export const isUnknownArray = (value: unknown): value is Array<unknown> => Array.isArray(value);
+
 export const FILE_PROPERTIES = [
 	"name",
 	"path",

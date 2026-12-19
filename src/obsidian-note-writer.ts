@@ -7,6 +7,7 @@ import {
 	TFolder,
 } from "obsidian";
 import { extractLinkpath } from "./document";
+import { createNullRecord } from "./model";
 import type { UnknownRecord } from "./model";
 import type { NoteWriteHost } from "./note-writer";
 
@@ -144,7 +145,10 @@ export class ObsidianNoteWriteHost implements NoteWriteHost {
 	}
 
 	async trashNote(path: string): Promise<void> {
-		await this.app.vault.trash(this.markdownFile(path), true);
+		const file = this.markdownFile(path);
+		if (!await this.app.fileManager.trashFile(file)) {
+			throw new Error(`The note could not be moved to trash: ${path}.`);
+		}
 	}
 
 	private markdownFile(path: string): TFile {
@@ -185,7 +189,7 @@ export class ObsidianNoteWriteHost implements NoteWriteHost {
 		value: unknown,
 		sourcePath: string,
 		targets: ReadonlySet<string>,
-	): unknown | typeof REMOVE_VALUE {
+	): unknown {
 		if (typeof value === "string") {
 			const linkpath = markdownLinkpath(value);
 			if (linkpath === undefined) {
@@ -201,7 +205,7 @@ export class ObsidianNoteWriteHost implements NoteWriteHost {
 			});
 		}
 		if (isRecord(value)) {
-			const next: UnknownRecord = Object.create(null);
+			const next = createNullRecord<unknown>();
 			for (const [key, item] of Object.entries(value)) {
 				const child = this.removeFrontmatterLinks(item, sourcePath, targets);
 				if (child !== REMOVE_VALUE) {

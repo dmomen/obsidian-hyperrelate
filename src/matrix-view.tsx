@@ -19,6 +19,7 @@ import {
 	KeyboardEvent as ReactKeyboardEvent,
 	MouseEvent as ReactMouseEvent,
 	PointerEvent as ReactPointerEvent,
+	Fragment,
 	ReactNode,
 	useCallback,
 	useEffect,
@@ -29,6 +30,7 @@ import {
 } from "react";
 import { extractLinkpath, resolveDocumentLinks } from "./document";
 import { matrixToHtml, matrixToMarkdown } from "./export";
+import { isUnknownArray } from "./model";
 import type { VaultGraphStore } from "./graph";
 import { collectRowDescendantKeys, MatrixEngine, reorderCustomOrder } from "./matrix";
 import type { RowDropPosition } from "./matrix";
@@ -210,7 +212,7 @@ interface NativeValueProps extends Omit<NoteLinkProps, "path" | "label"> {
 }
 
 const NativeValue = ({ app, hoverParent, sourcePath, value }: NativeValueProps) => {
-	if (Array.isArray(value)) {
+	if (isUnknownArray(value)) {
 		return (
 			<span className="hyperrelate-scalar">
 				{value.map((item, index) => (
@@ -445,7 +447,7 @@ const ResultCard = ({
 							? note.frontmatter[property]
 							: undefined;
 						return (
-							<div key={property}>
+							<Fragment key={property}>
 								<dt>
 									<PropertyTypeIcon property={property} value={value} />
 									<span>{property}</span>
@@ -463,7 +465,7 @@ const ResultCard = ({
 										<NativeValue app={app} hoverParent={hoverParent} sourcePath={result.path} value={value} />
 									</PropertyEditor>
 								</dd>
-							</div>
+							</Fragment>
 						);
 					})}
 				</dl>

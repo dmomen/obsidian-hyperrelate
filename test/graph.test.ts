@@ -307,6 +307,7 @@ const publish = async (): Promise<void> => {
 };
 
 beforeEach(() => {
+	vi.stubGlobal("window", globalThis);
 	vi.useFakeTimers();
 	resetFixtures();
 	settings = { ...DEFAULT_SETTINGS, indexUpdateBatchWindow: 0 };
@@ -318,6 +319,7 @@ afterEach(() => {
 	store.stop();
 	vi.clearAllTimers();
 	vi.useRealTimers();
+	vi.unstubAllGlobals();
 	vi.restoreAllMocks();
 });
 

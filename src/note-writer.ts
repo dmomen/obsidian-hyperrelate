@@ -1,3 +1,4 @@
+import { createNullRecord } from "./model";
 import type {
 	DirectedWriteJournal,
 	DirectedWriteResult,
@@ -82,7 +83,7 @@ const cloneValue = (value: unknown): unknown => {
 		if (value instanceof Date) {
 			return new Date(value.getTime());
 		}
-		const clone: UnknownRecord = Object.create(null);
+		const clone = createNullRecord<unknown>();
 		for (const [key, item] of Object.entries(value)) {
 			clone[key] = cloneValue(item);
 		}
@@ -462,7 +463,8 @@ export class NoteWriter {
 			const message = errorMessage(error);
 			try {
 				await this.updateJournal(id, (current) => ({ ...current, lastError: message }));
-			} catch {
+			} catch (journalError) {
+				console.error("HyperRelate could not record the write failure in its journal", journalError);
 			}
 			return { status: "partial", resultPath: journal.resultPath, journalId: id, error: message };
 		}

@@ -1,4 +1,5 @@
 import { getColumnLabel } from "./document";
+import { createNullRecord } from "./model";
 import { filePropertyValue, isFileProperty, matchesCandidate } from "./filters";
 import type {
 	CandidateFilter,
@@ -453,7 +454,7 @@ export class MatrixEngine {
 			}
 			const hasChildren = children.length > 0 && !depthLimited;
 			const expanded = hasChildren && input.viewState.expandedRows.has(key);
-			const cells: Record<string, MatrixCell> = Object.create(null);
+			const cells = createNullRecord<MatrixCell>();
 			for (const column of leafColumns) {
 				const cellKey = occurrenceKey([key, column.id]);
 				if (entry.kind === "folder") {

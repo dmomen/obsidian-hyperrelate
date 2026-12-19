@@ -4,8 +4,8 @@
 
 **Hierarchical, editable matrices for native Obsidian notes, properties, and links.**
 
-![Version](https://img.shields.io/badge/version-1.0.0-7c3aed)
-![Obsidian](https://img.shields.io/badge/Obsidian-1.5.7%2B-7c3aed)
+![Version](https://img.shields.io/badge/version-1.0.1-7c3aed)
+![Obsidian](https://img.shields.io/badge/Obsidian-1.6.6%2B-7c3aed)
 ![Platform](https://img.shields.io/badge/platform-desktop-6e56cf)
 
 </div>
@@ -17,7 +17,7 @@ Your Markdown files remain the source of truth. HyperRelate reads native wikilin
 ![HyperRelate matrix showing people, native properties, and related research notes](./images/screenshot.png)
 
 > [!IMPORTANT]
-> HyperRelate requires **desktop Obsidian 1.5.7 or newer**. Mobile support is not included.
+> HyperRelate requires **desktop Obsidian 1.6.6 or newer**. Mobile support is not included.
 
 ## The main feature: relation matrices
 

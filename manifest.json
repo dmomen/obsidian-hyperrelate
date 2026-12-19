@@ -1,9 +1,9 @@
 {
 	"id": "hyperrelate",
 	"name": "HyperRelate",
-	"version": "1.0.0",
-	"minAppVersion": "1.5.7",
-	"description": "Hierarchical matrices for native Obsidian notes, properties, links, and relation editing.",
+	"version": "1.0.1",
+	"minAppVersion": "1.6.6",
+	"description": "Hierarchical matrices for native notes, properties, links, and relation editing.",
 	"author": "HyperRelate",
 	"isDesktopOnly": true
 }

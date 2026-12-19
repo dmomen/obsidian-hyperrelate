@@ -11,6 +11,7 @@ import {
 import { HrDocumentStore } from "./src/document";
 import { VaultGraphStore } from "./src/graph";
 import { HrTextFileView, HYPERRELATE_VIEW_TYPE } from "./src/hr-view";
+import { isUnknownArray } from "./src/model";
 import type { DirectedWriteJournal, HyperRelateSettings, StoredExpansionState } from "./src/model";
 import { NoteWriter } from "./src/note-writer";
 import { ObsidianNoteWriteHost } from "./src/obsidian-note-writer";
@@ -37,7 +38,7 @@ export default class HyperRelatePlugin extends Plugin {
 	private writer: NoteWriter | undefined;
 	private readonly settingsListeners = new Set<() => void>();
 	private readonly hrLinkResolutions = new Map<string, Map<string, string>>();
-	private rebuildTimer: ReturnType<typeof setTimeout> | undefined;
+	private rebuildTimer: number | undefined;
 	private statusBar: HTMLElement | undefined;
 
 	constructor(app: ConstructorParameters<typeof Plugin>[0], manifest: ConstructorParameters<typeof Plugin>[1]) {
@@ -104,7 +105,7 @@ export default class HyperRelatePlugin extends Plugin {
 
 	override onunload(): void {
 		if (this.rebuildTimer !== undefined) {
-			clearTimeout(this.rebuildTimer);
+			window.clearTimeout(this.rebuildTimer);
 		}
 		this.graph.stop();
 		this.settingsListeners.clear();
@@ -130,9 +131,9 @@ export default class HyperRelatePlugin extends Plugin {
 		void this.persistData();
 		if (rebuild) {
 			if (this.rebuildTimer !== undefined) {
-				clearTimeout(this.rebuildTimer);
+				window.clearTimeout(this.rebuildTimer);
 			}
-			this.rebuildTimer = setTimeout(() => {
+			this.rebuildTimer = window.setTimeout(() => {
 				this.rebuildTimer = undefined;
 				void this.graph.rebuild();
 			}, 300);
@@ -340,7 +341,7 @@ export default class HyperRelatePlugin extends Plugin {
 			}
 			try {
 				const parsed: unknown = JSON.parse(key.slice(jsonStart));
-				if (!Array.isArray(parsed)) {
+				if (!isUnknownArray(parsed)) {
 					return key;
 				}
 				const segments = parsed.map((segment) => {

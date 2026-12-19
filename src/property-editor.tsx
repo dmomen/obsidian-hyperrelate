@@ -145,12 +145,12 @@ export const PropertyEditor = ({
 	const currentDraft = useRef(draft);
 	const dirtyRef = useRef(false);
 	const conflictRef = useRef<PropertyConflict | undefined>(undefined);
-	const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+	const timer = useRef<number | undefined>(undefined);
 	const savingRef = useRef(false);
 
 	const updateConflict = (next: PropertyConflict | undefined): void => {
 		if (next && timer.current !== undefined) {
-			clearTimeout(timer.current);
+			window.clearTimeout(timer.current);
 			timer.current = undefined;
 		}
 		conflictRef.current = next;
@@ -184,7 +184,7 @@ export const PropertyEditor = ({
 
 	useEffect(() => () => {
 		if (timer.current !== undefined) {
-			clearTimeout(timer.current);
+			window.clearTimeout(timer.current);
 		}
 	}, []);
 
@@ -201,7 +201,7 @@ export const PropertyEditor = ({
 			return;
 		}
 		if (timer.current !== undefined) {
-			clearTimeout(timer.current);
+			window.clearTimeout(timer.current);
 			timer.current = undefined;
 		}
 		savingRef.current = true;
@@ -235,9 +235,9 @@ export const PropertyEditor = ({
 		updateDirty(true);
 		setMessage("");
 		if (timer.current !== undefined) {
-			clearTimeout(timer.current);
+			window.clearTimeout(timer.current);
 		}
-		timer.current = setTimeout(() => {
+		timer.current = window.setTimeout(() => {
 			timer.current = undefined;
 			void save(next);
 		}, settings.propertyChangeDebounce);

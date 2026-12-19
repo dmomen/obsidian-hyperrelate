@@ -33,6 +33,9 @@ export class Component {
 }
 
 export class App {}
+export class PluginSettingTab {
+	constructor(readonly app: App, readonly plugin: unknown) {}
+}
 export class EventRef {}
 export class WorkspaceLeaf {}
 
@@ -145,7 +148,7 @@ export class Setting {
 		buttonEl: HTMLButtonElement;
 		setButtonText: (text: string) => unknown;
 		setCta: () => unknown;
-		setWarning: () => unknown;
+		setDestructive: () => unknown;
 		onClick: (handler: () => void) => unknown;
 	}) => void): this {
 		const buttonEl = document.createElement("button");
@@ -157,7 +160,7 @@ export class Setting {
 				return control;
 			},
 			setCta: () => control,
-			setWarning: () => control,
+			setDestructive: () => control,
 			onClick: (handler: () => void) => {
 				buttonEl.addEventListener("click", handler);
 				return control;

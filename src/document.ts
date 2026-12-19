@@ -1,4 +1,4 @@
-import { FILE_PROPERTIES } from "./model";
+import { createNullRecord, FILE_PROPERTIES, isUnknownArray } from "./model";
 import type {
 	CandidateFilter,
 	DocumentDiagnostic,
@@ -498,7 +498,7 @@ export class HrDocumentStore {
 			} catch {
 				return original;
 			}
-			if (!Array.isArray(segments)) {
+			if (!isUnknownArray(segments)) {
 				return original;
 			}
 			let occurrenceChanged = false;
@@ -565,7 +565,7 @@ export const resolveDocumentLinks = (
 			? { original, folderPath }
 			: { original, folderPath, path };
 	};
-	const columns: Record<string, ResolvedDocumentLinks["columns"][string]> = Object.create(null);
+	const columns = createNullRecord<ResolvedDocumentLinks["columns"][string]>();
 	for (const column of document.columns) {
 		if (column.type !== "relation") {
 			continue;

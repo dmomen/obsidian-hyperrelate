@@ -163,7 +163,7 @@ export class VaultGraphStore {
 	private incomingLinks: Adjacency = new Map();
 	private unresolvedLinks: UnresolvedIndex = new Map();
 	private changedPaths = new Set<string>();
-	private publishTimer: ReturnType<typeof setTimeout> | undefined;
+	private publishTimer: number | undefined;
 	private rebuildGeneration = 0;
 	private rebuilding = false;
 	private pendingDuringRebuild = new Set<string>();
@@ -236,7 +236,7 @@ export class VaultGraphStore {
 		this.rebuildGeneration += 1;
 		this.pendingRenames.clear();
 		if (this.publishTimer !== undefined) {
-			clearTimeout(this.publishTimer);
+			window.clearTimeout(this.publishTimer);
 		}
 		for (const dispose of this.disposers.splice(0)) {
 			dispose();
@@ -280,7 +280,7 @@ export class VaultGraphStore {
 					this.applyFile(file, this.app.metadataCache.getFileCache(file) ?? {}, this.changedPaths);
 				}
 				if (index > 0 && index % 250 === 0) {
-					await new Promise<void>((resolve) => setTimeout(resolve, 0));
+					await new Promise<void>((resolve) => window.setTimeout(resolve, 0));
 				}
 			}
 			for (const path of this.pendingDuringRebuild) {
@@ -559,9 +559,9 @@ export class VaultGraphStore {
 			return;
 		}
 		if (this.publishTimer !== undefined) {
-			clearTimeout(this.publishTimer);
+			window.clearTimeout(this.publishTimer);
 		}
-		this.publishTimer = setTimeout(() => {
+		this.publishTimer = window.setTimeout(() => {
 			this.publishTimer = undefined;
 			this.publish(rebuild);
 		}, this.getSettings().indexUpdateBatchWindow);
