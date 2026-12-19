@@ -4,7 +4,7 @@
 
 **Hierarchical, editable matrices for native Obsidian notes, properties, and links.**
 
-![Version](https://img.shields.io/badge/version-0.1.0-7c3aed)
+![Version](https://img.shields.io/badge/version-1.0.0-7c3aed)
 ![Obsidian](https://img.shields.io/badge/Obsidian-1.5.7%2B-7c3aed)
 ![Platform](https://img.shields.io/badge/platform-desktop-6e56cf)
 
@@ -13,6 +13,8 @@
 HyperRelate turns folders of notes into rows and relation columns. Each populated cell contains the notes that connect those contexts. A research vault can show people as rows, projects as columns, and the research or design notes linking each pair as results.
 
 Your Markdown files remain the source of truth. HyperRelate reads native wikilinks, Markdown links, YAML frontmatter, note embeds, and the vault folder tree. It requires no database, Dataview, server, account, or custom note IDs.
+
+![HyperRelate matrix showing people, native properties, and related research notes](./images/screenshot.png)
 
 > [!IMPORTANT]
 > HyperRelate requires **desktop Obsidian 1.5.7 or newer**. Mobile support is not included.
