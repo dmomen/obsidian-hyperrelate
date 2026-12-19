@@ -1,0 +1,8 @@
+node_modules/
+main.js
+*.js.map
+data.json
+.DS_Store
+.tmp/
+test/fixtures/smoke-vault/.obsidian/workspace.json
+test/fixtures/smoke-vault/.obsidian/workspace-mobile.json

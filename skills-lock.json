@@ -1,0 +1,68 @@
+{
+  "skills": {
+    "caveman": {
+      "commit": "853c0af5835ffaf8d61018dd8876c61d1f5912af",
+      "computedHash": "b51af74aacdadbc3c2d6bb79f05db58dc521854b87f7ffabd48faf286a81ed31",
+      "skillPath": "skills/caveman/SKILL.md",
+      "source": "JuliusBrussee/caveman",
+      "sourceType": "github"
+    },
+    "codebase-design": {
+      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "computedHash": "d40f025dc1b0f2020663260f38f2bcb8d6ed3523afb11e5fda624b01238677e8",
+      "skillPath": "skills/engineering/codebase-design/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "domain-modeling": {
+      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "computedHash": "0309daaa3e5520b6a1d9c8496bb20284c478748148910730294311ee5690e364",
+      "skillPath": "skills/engineering/domain-modeling/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "grilling": {
+      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "computedHash": "2ec305e94fd9cc7fb73af2d068c70ab9afe7f9a90d5a0dfb982b00a8f8f350a3",
+      "skillPath": "skills/productivity/grilling/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "improve-codebase-architecture": {
+      "commit": "b2fb44151ea2afdfc7a15b5928eff495285e2dc4",
+      "computedHash": "5d69191136d3a0d622ff3a4a07dfa96ec286326380946b8a5e335d5cb6f6b8bc",
+      "skillPath": "skills/engineering/improve-codebase-architecture/SKILL.md",
+      "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "obsidian-cli": {
+      "commit": "9c9560a870fd490b0e1a847f2c8401a50e2d931d",
+      "computedHash": "c50a6a32f35be2656fcae1b1ead19fd8ef228fcd89b852d4d8b9f9b93b975a1c",
+      "skillPath": "plugins/obsidian/skills/obsidian-cli/SKILL.md",
+      "source": "obsidianmd/obsidian-skills",
+      "sourceType": "github"
+    },
+    "obsidian-headless": {
+      "commit": "9c9560a870fd490b0e1a847f2c8401a50e2d931d",
+      "computedHash": "4cc2015ac915d7cf7114fd4c7b46e02475ced3cf711b84025432a33fc8bad24d",
+      "skillPath": "plugins/obsidian/skills/obsidian-headless/SKILL.md",
+      "source": "obsidianmd/obsidian-skills",
+      "sourceType": "github"
+    },
+    "obsidian-markdown": {
+      "commit": "9c9560a870fd490b0e1a847f2c8401a50e2d931d",
+      "computedHash": "c5c46fd4ab6321d2ccc3f680ee5372efd1d070749e6ddb8e571e0b0c2ac1ae16",
+      "skillPath": "plugins/obsidian/skills/obsidian-markdown/SKILL.md",
+      "source": "obsidianmd/obsidian-skills",
+      "sourceType": "github"
+    },
+    "stop-slop": {
+      "commit": "8da1f030185bdfe8471220585162991eaeb970e9",
+      "computedHash": "02a5b429945020ed8a5ed4024d57384258c2596f09ab42c3e7498a8a43ec1c36",
+      "skillPath": "SKILL.md",
+      "source": "hardikpandya/stop-slop",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

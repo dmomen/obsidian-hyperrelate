@@ -1,0 +1,84 @@
+version: 2
+type: matrix
+name: Computing History Atlas
+rows:
+  root: People
+  orderMode: native
+columns:
+  - key: name
+    type: file
+    property: name
+  - key: status
+    type: property
+    property: status
+  - key: priority
+    type: property
+    property: priority
+  - key: verified
+    type: property
+    property: verified
+  - key: birth-date
+    type: property
+    name: Birth date
+    property: birthDate
+  - key: focus
+    type: property
+    property: focus
+  - key: directed-contributions
+    type: relation
+    name: Person -> result -> project
+    root: Projects
+    direction: directed
+    match: contains
+    filters:
+      includedFolders:
+        - Results
+      requiredTags:
+        - contribution
+    displayProperties:
+      - kind
+      - status
+      - year
+      - reviewed
+  - key: undirected-contributions
+    type: relation
+    name: Any project connection
+    root: Projects
+    direction: undirected
+    match: contains
+    filters:
+      includedFolders:
+        - Results
+      requiredTags:
+        - contribution
+    displayProperties:
+      - kind
+      - status
+      - year
+  - key: contributions
+    type: linked-notes
+    name: Contribution notes
+    direction: outgoing
+    filters:
+      includedFolders:
+        - Results
+      requiredTags:
+        - contribution
+  - key: incoming
+    type: linked-notes
+    name: Incoming references
+    direction: incoming
+settings:
+  freezeFirstColumn: true
+  showContextNotes: false
+  columnWidths:
+    name: 230
+    status: 110
+    priority: 104
+    verified: 124
+    birth-date: 107
+    focus: 210
+    directed-contributions: 360
+    undirected-contributions: 340
+    contributions: 300
+    incoming: 280

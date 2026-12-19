@@ -1,0 +1,59 @@
+version: 2
+type: matrix
+name: Evidence Atlas
+rows:
+  root: Sources
+columns:
+  - key: name
+    type: file
+    property: name
+  - key: source-type
+    type: property
+    name: Source type
+    property: sourceType
+  - key: repository
+    type: property
+    property: repository
+  - key: link-count
+    type: file
+    name: Links
+    property: links
+  - key: backlink-count
+    type: file
+    name: Backlinks
+    property: backlinks
+  - key: supported-results
+    type: linked-notes
+    name: Supported results
+    direction: outgoing
+    filters:
+      includedFolders:
+        - Results
+  - key: evidence-relations
+    type: relation
+    name: Source -> result -> project
+    root: Projects
+    direction: directed
+    match: contains
+    filters:
+      includedFolders:
+        - Results
+      requiredTags:
+        - contribution
+      requiredProperties:
+        - confidence
+    displayProperties:
+      - kind
+      - confidence
+      - reviewed
+settings:
+  freezeFirstColumn: true
+  showContextNotes: false
+  columnWidths:
+    name: 270
+    source-type: 170
+    repository: 260
+    link-count: 80
+    backlink-count: 100
+    supported-results: 310
+    evidence-relations: 340

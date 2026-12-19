@@ -1,0 +1,41 @@
+version: 2
+type: matrix
+name: Exact Contribution Review
+rows:
+  root: People
+  orderMode: native
+columns:
+  - key: name
+    type: file
+    property: name
+  - key: status
+    type: property
+    property: status
+  - key: exact-contributions
+    type: relation
+    name: Exact person -> result -> project
+    root: Projects
+    direction: directed
+    match: exact
+    filters:
+      includedFolders:
+        - Results
+      requiredTags:
+        - contribution
+      properties:
+        - property: confidence
+          operator: gte
+          value: 0.9
+    displayProperties:
+      - kind
+      - status
+      - year
+      - confidence
+      - reviewedAt
+settings:
+  freezeFirstColumn: true
+  showContextNotes: false
+  columnWidths:
+    name: 329
+    status: 110
+    exact-contributions: 390

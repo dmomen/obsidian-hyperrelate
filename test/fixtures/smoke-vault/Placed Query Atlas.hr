@@ -1,0 +1,29 @@
+version: 2
+type: matrix
+name: Placed People Query
+rows:
+  root: People
+  query:
+    requiredProperties:
+      - status
+  filters:
+    properties:
+      - property: status
+        operator: eq
+        value: reviewed
+  sort:
+    - property: name
+      type: file
+      direction: asc
+columns:
+  - key: name
+    type: file
+    property: name
+  - key: status
+    type: property
+    property: status
+settings:
+  freezeFirstColumn: true
+  columnWidths:
+    name: 230
+    status: 120

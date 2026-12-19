@@ -1,0 +1,59 @@
+version: 2
+type: matrix
+name: Seminar Decisions
+rows:
+  root: People/Archives
+columns:
+  - key: name
+    type: file
+    property: name
+  - key: role
+    type: property
+    property: role
+  - key: status
+    type: property
+    property: status
+  - key: directed-decisions
+    type: relation
+    name: Person + seminar -> decision -> agenda
+    direction: directed
+    match: contains
+    requiredSources:
+      - "[[Events/Computing History Seminar]]"
+    requiredTargets:
+      - "[[Projects/Research Agenda]]"
+    filters:
+      includedFolders:
+        - Results/Decisions
+      requiredTags:
+        - decision
+    displayProperties:
+      - status
+      - date
+      - reviewed
+  - key: exact-seminar-decisions
+    type: relation
+    name: Exact person + seminar + agenda
+    direction: undirected
+    match: exact
+    required:
+      - "[[Events/Computing History Seminar]]"
+      - "[[Projects/Research Agenda]]"
+    filters:
+      includedFolders:
+        - Results/Decisions
+      requiredTags:
+        - decision
+    displayProperties:
+      - status
+      - date
+      - reviewed
+settings:
+  freezeFirstColumn: true
+  showContextNotes: true
+  columnWidths:
+    name: 230
+    role: 250
+    status: 110
+    directed-decisions: 380
+    exact-seminar-decisions: 380

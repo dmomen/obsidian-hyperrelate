@@ -1,0 +1,71 @@
+version: 2
+type: matrix
+name: Flat People Query
+rows:
+  query:
+    and:
+      - includedFolders:
+          - People
+      - requiredTags:
+          - person
+    not:
+      requiredTags:
+        - archived
+    file:
+      - property: mtime
+        operator: gte
+        value: 0
+  filters:
+    properties:
+      - property: status
+        operator: eq
+        value: reviewed
+  sort:
+    - property: priority
+      direction: asc
+      missing: last
+    - property: name
+      type: file
+      direction: asc
+  orderMode: native
+columns:
+  - key: name
+    type: file
+    property: name
+  - key: status
+    type: property
+    property: status
+  - key: priority
+    type: property
+    property: priority
+  - key: engine-contributions
+    type: relation
+    name: Analytical Engine research and design
+    direction: directed
+    match: contains
+    requiredTargets:
+      - "[[Projects/Early Machines/Analytical Engine]]"
+    filters:
+      and:
+        - includedFolders:
+            - Results
+        - requiredTags:
+            - contribution
+        - or:
+            - requiredTags:
+                - research
+            - requiredTags:
+                - design
+      not:
+        requiredTags:
+          - archived
+    displayProperties:
+      - kind
+      - year
+settings:
+  freezeFirstColumn: true
+  columnWidths:
+    name: 230
+    status: 110
+    priority: 110
+    engine-contributions: 243
