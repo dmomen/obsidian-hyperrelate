@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.1.1 - 2026-12-20
+
+### Fixed
+
+- Preserve visual editor note spacing without using a CSS `!important` override.
+
 ## 1.1.0 - 2026-12-20
 
 ### Added

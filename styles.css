@@ -966,8 +966,8 @@
 	line-height: 1.45;
 }
 
-.hyperrelate-editor-note {
-	margin-top: var(--size-4-3) !important;
+.hyperrelate-editor-section .hyperrelate-editor-note {
+	margin-top: var(--size-4-3);
 }
 
 .hyperrelate-editor-grid {
