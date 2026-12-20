@@ -9,25 +9,26 @@ import {
 } from "obsidian";
 import type { NoteWriter } from "./note-writer";
 
-interface NoteNameOptions {
+interface NamePromptOptions {
 	title: string;
 	confirmLabel: string;
+	nameLabel?: string;
 	initialName?: string;
 	onSubmit: (name: string) => void;
 }
 
-class NoteNameModal extends Modal {
+class NameModal extends Modal {
 	private name: string;
 	private submitted = false;
 
-	constructor(app: App, private readonly options: NoteNameOptions) {
+	constructor(app: App, private readonly options: NamePromptOptions) {
 		super(app);
 		this.name = options.initialName ?? "";
 	}
 
 	override onOpen(): void {
 		this.setTitle(this.options.title);
-		new Setting(this.contentEl).setName("Note name").addText((text) => {
+		new Setting(this.contentEl).setName(this.options.nameLabel ?? "Note name").addText((text) => {
 			text.setValue(this.name).onChange((value) => {
 				this.name = value;
 			});
@@ -113,8 +114,8 @@ class NoteSuggestModal extends FuzzySuggestModal<TFile> {
 	}
 }
 
-export const promptForNoteName = (app: App, options: NoteNameOptions): void => {
-	new NoteNameModal(app, options).open();
+export const promptForName = (app: App, options: NamePromptOptions): void => {
+	new NameModal(app, options).open();
 };
 
 export const confirmNoteAction = (
@@ -185,7 +186,7 @@ export const showNoteActions = (
 		void app.workspace.openLinkText(path, sourcePath, false);
 	}));
 	menu.addItem((item) => item.setTitle("Rename note").setIcon("pencil").onClick(() => {
-		promptForNoteName(app, {
+		promptForName(app, {
 			title: "Rename note",
 			confirmLabel: "Rename",
 			initialName: file.basename,

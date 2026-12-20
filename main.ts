@@ -10,6 +10,7 @@ import {
 } from "obsidian";
 import { HrDocumentStore } from "./src/document";
 import { VaultGraphStore } from "./src/graph";
+import { registerMatrixCreation } from "./src/matrix-creator";
 import { HrTextFileView, HYPERRELATE_VIEW_TYPE } from "./src/hr-view";
 import { isUnknownArray } from "./src/model";
 import type { DirectedWriteJournal, HyperRelateSettings, StoredExpansionState } from "./src/model";
@@ -71,6 +72,7 @@ export default class HyperRelatePlugin extends Plugin {
 			defaultMod: true,
 		});
 		this.addSettingTab(new HyperRelateSettingTab(this.app, this));
+		registerMatrixCreation(this);
 		this.statusBar = this.addStatusBarItem();
 		this.graph.subscribe(() => this.updateStatusBar());
 		this.registerEvent(this.app.vault.on("create", (file) => {

@@ -51,7 +51,11 @@ Follow [Installation](#installation), then enable HyperRelate in Obsidian's comm
 
 ### 2. Create a matrix document
 
-Create a UTF-8 file with an `.hr` extension anywhere in your vault. You can use your system's file manager or copy one of the [bundled examples](#explore-the-example-vault).
+Click the **New matrix** ribbon button, or right-click a folder or file in the file explorer and choose **New matrix**. Enter a matrix name and click **Create**.
+
+The ribbon creates the document at the vault root. The context menu creates it in the selected folder, or beside the selected file. HyperRelate adds a numeric suffix if the filename already exists, writes a valid starter document with vault-root rows and a Name column, and opens it.
+
+You can also create a UTF-8 file with an `.hr` extension anywhere in your vault using your system's file manager, or copy one of the [bundled examples](#explore-the-example-vault).
 
 This example projects a vault with `People`, `Projects`, and `Results` folders:
 

@@ -1,0 +1,9 @@
+version: 2
+type: matrix
+name: Test
+rows:
+  root: /
+columns:
+  - key: name
+    type: file
+    property: name

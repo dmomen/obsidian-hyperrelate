@@ -24,6 +24,12 @@
 - Keep `obsidian` external and bundle accepted runtime dependencies into the plugin.
 - Do not use the em dash character "—" in new UI copy, specs, docs, comments, commits, or replies.
 
+## Changelog
+
+- Log every added feature in `CHANGELOG.md` in the same change that delivers it. Put new entries under `## Unreleased` in the appropriate category, such as `### Added`, and describe the user-facing behavior.
+- Keep all new entries under `Unreleased` until the release version is chosen. Do not invent version numbers or scatter new features across existing releases.
+- When the version is set, rename the accumulated `Unreleased` section to that version and add the release date. Keep all of its logged changes under the named release, then add a fresh empty `Unreleased` section above it for subsequent work.
+
 ## Verification
 
 - Run `npm run build` after code changes. Run targeted tests for changed behavior when tests exist; follow section 9 of the spec when adding test coverage.

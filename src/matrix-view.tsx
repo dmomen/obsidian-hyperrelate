@@ -50,7 +50,7 @@ import type {
 	RowSource,
 	StoredExpansionState,
 } from "./model";
-import { chooseNativeOrder, chooseNote, confirmNoteAction, promptForNoteName, showNoteActions } from "./note-actions";
+import { chooseNativeOrder, chooseNote, confirmNoteAction, promptForName, showNoteActions } from "./note-actions";
 import type { BulkWriteOperation, BulkWriteResult, NoteWriter, RelationWriteInput } from "./note-writer";
 import { PropertyEditor } from "./property-editor";
 
@@ -840,7 +840,7 @@ const CellContent = (props: CellContentProps) => {
 		);
 	};
 	const createResult = relationBase() ? (): void => {
-		promptForNoteName(props.app, {
+		promptForName(props.app, {
 			title: "Create relation result",
 			confirmLabel: "Create",
 			onSubmit: (title) => {
@@ -1515,7 +1515,7 @@ export const MatrixView = ({
 		if (!selectedCells.size || bulkRunning) {
 			return;
 		}
-		promptForNoteName(app, {
+		promptForName(app, {
 			title: `Create results in ${selectedCells.size} selected ${selectedCells.size === 1 ? "cell" : "cells"}`,
 			confirmLabel: "Create all",
 			onSubmit: createInSelectedCells,
