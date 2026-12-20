@@ -196,7 +196,7 @@ describe("matrix creation entry points", () => {
 	it("creates at the vault root from the ribbon action", async () => {
 		const harness = createHarness();
 		const { addRibbonIcon, clickRibbon, registerEvent } = registerCreation(harness);
-		expect(addRibbonIcon).toHaveBeenCalledWith("network", "New matrix", expect.any(Function));
+		expect(addRibbonIcon).toHaveBeenCalledWith("sheet", "New matrix", expect.any(Function));
 		expect(registerEvent).toHaveBeenCalledTimes(1);
 		clickRibbon();
 		submitMatrixName("Root atlas");
@@ -212,7 +212,7 @@ describe("matrix creation entry points", () => {
 		const folderMenu = createMenu();
 		harness.triggerFileMenu(folderMenu.menu, folder);
 		expect(folderMenu.entries).toHaveLength(1);
-		expect(folderMenu.entries[0]).toMatchObject({ title: "New matrix", icon: "network" });
+		expect(folderMenu.entries[0]).toMatchObject({ title: "New matrix", icon: "sheet" });
 		folderMenu.activate(0);
 		submitMatrixName("Folder atlas");
 		await vi.waitFor(() => expect(harness.created).toHaveLength(1));
@@ -222,7 +222,7 @@ describe("matrix creation entry points", () => {
 		note.parent = folder;
 		const fileMenu = createMenu();
 		harness.triggerFileMenu(fileMenu.menu, note);
-		expect(fileMenu.entries[0]).toMatchObject({ title: "New matrix", icon: "network" });
+		expect(fileMenu.entries[0]).toMatchObject({ title: "New matrix", icon: "sheet" });
 		fileMenu.activate(0);
 		submitMatrixName("Adjacent atlas");
 		await vi.waitFor(() => expect(harness.created).toHaveLength(2));

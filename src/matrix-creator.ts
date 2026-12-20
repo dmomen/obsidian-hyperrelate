@@ -71,7 +71,7 @@ export const promptForNewMatrix = (app: App, folder: TFolder): void => {
 };
 
 export const registerMatrixCreation = (plugin: MatrixCreationPlugin): void => {
-	plugin.addRibbonIcon("network", "New matrix", () => {
+	plugin.addRibbonIcon("sheet", "New matrix", () => {
 		promptForNewMatrix(plugin.app, plugin.app.vault.getRoot());
 	});
 	plugin.registerEvent(plugin.app.workspace.on("file-menu", (menu, file) => {
@@ -79,7 +79,7 @@ export const registerMatrixCreation = (plugin: MatrixCreationPlugin): void => {
 		if (!folder) {
 			return;
 		}
-		menu.addItem((item) => item.setTitle("New matrix").setIcon("network").onClick(() => {
+		menu.addItem((item) => item.setTitle("New matrix").setIcon("sheet").onClick(() => {
 			promptForNewMatrix(plugin.app, folder);
 		}));
 	}));
