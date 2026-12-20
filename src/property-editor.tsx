@@ -31,6 +31,7 @@ interface PropertyEditorProps {
 	path: string;
 	property: string;
 	value: unknown;
+	dateProperty?: boolean;
 	settings: HyperRelateSettings;
 	children: ReactNode;
 }
@@ -50,7 +51,26 @@ const isDate = (value: string): boolean => {
 	return date.getUTCFullYear() === year && date.getUTCMonth() === month - 1 && date.getUTCDate() === day;
 };
 
-const editorKind = (value: unknown): EditorKind => {
+const isEmpty = (value: unknown): boolean => value === undefined || value === null || value === "";
+
+export const hasConsistentDateValues = (values: Array<unknown>): boolean => {
+	let foundDate = false;
+	for (const value of values) {
+		if (isEmpty(value)) {
+			continue;
+		}
+		if (typeof value !== "string" || !isDate(value)) {
+			return false;
+		}
+		foundDate = true;
+	}
+	return foundDate;
+};
+
+const editorKind = (value: unknown, dateProperty = false): EditorKind => {
+	if (dateProperty && isEmpty(value)) {
+		return "date";
+	}
 	if (typeof value === "boolean") {
 		return "boolean";
 	}
@@ -133,10 +153,11 @@ export const PropertyEditor = ({
 	path,
 	property,
 	value,
+	dateProperty = false,
 	settings,
 	children,
 }: PropertyEditorProps) => {
-	const [kind, setKind] = useState<EditorKind>(() => editorKind(value));
+	const [kind, setKind] = useState<EditorKind>(() => editorKind(value, dateProperty));
 	const [draft, setDraft] = useState(() => draftFor(value, kind));
 	const [saving, setSaving] = useState(false);
 	const [message, setMessage] = useState("");
@@ -165,9 +186,11 @@ export const PropertyEditor = ({
 	};
 
 	useEffect(() => {
+		const nextKind = editorKind(value, dateProperty || kind === "date");
 		if (nativeValuesEqual(value, baseline.current)) {
 			if (!dirtyRef.current && !conflictRef.current) {
-				updateDraft(draftFor(value, kind));
+				setKind(nextKind);
+				updateDraft(draftFor(value, nextKind));
 			}
 			return;
 		}
@@ -175,12 +198,11 @@ export const PropertyEditor = ({
 			updateConflict({ actual: value });
 			return;
 		}
-		const nextKind = editorKind(value);
 		baseline.current = value;
 		setKind(nextKind);
 		updateDraft(draftFor(value, nextKind));
 		setMessage("");
-	}, [value]);
+	}, [value, dateProperty, kind]);
 
 	useEffect(() => () => {
 		if (timer.current !== undefined) {
@@ -277,7 +299,7 @@ export const PropertyEditor = ({
 				{conflict && (
 					<PropertyConflictControls
 						onUseExternal={() => {
-							const nextKind = editorKind(conflict.actual);
+							const nextKind = editorKind(conflict.actual, dateProperty);
 							baseline.current = conflict.actual;
 							setKind(nextKind);
 							updateDraft(draftFor(conflict.actual, nextKind));
@@ -327,7 +349,7 @@ export const PropertyEditor = ({
 			{conflict && (
 				<PropertyConflictControls
 					onUseExternal={() => {
-						const nextKind = editorKind(conflict.actual);
+						const nextKind = editorKind(conflict.actual, dateProperty || kind === "date");
 						baseline.current = conflict.actual;
 						setKind(nextKind);
 						updateDraft(draftFor(conflict.actual, nextKind));

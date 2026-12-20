@@ -191,6 +191,49 @@ describe("MatrixView projection identity and expansion", () => {
 });
 
 describe("MatrixView activation and native integration", () => {
+	it("uses empty date inputs when populated cells establish the property as a calendar date", async () => {
+		const fixture = createViewFixture({
+			notes: [
+				{ path: "A.md", frontmatter: { due: null, note: null } },
+				{ path: "B.md", frontmatter: { due: "2026-12-20", note: "text" } },
+				{ path: "C.md" },
+			],
+		});
+		const editProperty = vi.spyOn(fixture.writer, "editProperty");
+		const props = matrixProps(fixture, {
+			document: {
+				version: 2,
+				type: "matrix",
+				rows: { query: {} },
+				columns: [
+					{ key: "name", type: "file", property: "name" },
+					{ key: "due", type: "property", property: "due" },
+					{ key: "note", type: "property", property: "note" },
+				],
+			},
+		});
+		const { container } = await render(props);
+		const dates = [...container.querySelectorAll<HTMLInputElement>("input[aria-label='Edit due']")];
+		expect(dates).toHaveLength(3);
+		expect(dates.map((input) => input.type)).toEqual(["date", "date", "date"]);
+		expect(dates.map((input) => input.value)).toEqual(["", "2026-12-20", ""]);
+		expect(container.querySelectorAll("input[aria-label='Edit note'][type='text']")).toHaveLength(1);
+		expect(container.querySelectorAll(".hyperrelate-property-fallback")).toHaveLength(2);
+
+		const emptyDate = dates[0];
+		if (!emptyDate) {
+			throw new Error("Missing empty date input");
+		}
+		const valueSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+		await act(async () => {
+			valueSetter?.call(emptyDate, "2027-01-02");
+			emptyDate.dispatchEvent(new Event("input", { bubbles: true }));
+			emptyDate.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true, cancelable: true }));
+			await Promise.resolve();
+		});
+		expect(editProperty).toHaveBeenCalledWith({ path: "A.md", property: "due", expected: null, value: "2027-01-02" });
+	});
+
 	it("activates a deferred cell on intersection and disconnects its observer", async () => {
 		const fixture = createViewFixture({
 			notes: ["A.md", "B.md"],

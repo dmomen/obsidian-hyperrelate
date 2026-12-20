@@ -52,7 +52,7 @@ import type {
 } from "./model";
 import { chooseNativeOrder, chooseNote, confirmNoteAction, promptForName, showNoteActions } from "./note-actions";
 import type { BulkWriteOperation, BulkWriteResult, NoteWriter, RelationWriteInput } from "./note-writer";
-import { PropertyEditor } from "./property-editor";
+import { hasConsistentDateValues, PropertyEditor } from "./property-editor";
 
 const features = tableFeatures({});
 type MatrixColumnDef = ColumnDef<typeof features, MatrixRow, unknown>;
@@ -670,6 +670,7 @@ interface CellContentProps {
 	row: MatrixRow;
 	column: MatrixLeafColumn;
 	property?: string;
+	dateProperty?: boolean;
 	links?: ResolvedColumnLinks;
 	app: App;
 	hoverParent: Component;
@@ -789,6 +790,7 @@ const CellContent = (props: CellContentProps) => {
 					path={row.notePath}
 					property={props.property}
 					value={cell.value}
+					dateProperty={props.dateProperty}
 					settings={props.settings}
 				>
 					{nativeValue}
@@ -1246,6 +1248,17 @@ export const MatrixView = ({
 		},
 	}), [activeCells, document, engine, expandedColumns, expandedRows, links, settings, snapshot]);
 	const columns = useMemo(() => projection.headers.map(columnDefinition), [projection.headers]);
+	const dateColumns = useMemo(() => {
+		const keys = new Set<string>();
+		for (const column of projection.leafColumns) {
+			if (column.column.type === "property" && hasConsistentDateValues(
+				projection.rows.map((row) => row.cells[column.id]?.value),
+			)) {
+				keys.add(column.id);
+			}
+		}
+		return keys;
+	}, [projection.leafColumns, projection.rows]);
 	const table = useTable({
 		features,
 		columns,
@@ -1827,6 +1840,7 @@ export const MatrixView = ({
 													row={tableRow.original}
 													column={column}
 													property={column.column.type === "file" || column.column.type === "property" ? column.column.property : undefined}
+													dateProperty={dateColumns.has(column.id)}
 													links={column.column.type === "relation" ? links.columns[column.key] : undefined}
 													app={app}
 													hoverParent={hoverParent}
