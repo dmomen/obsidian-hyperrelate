@@ -1,16 +1,17 @@
 {
 	"name": "hyperrelate",
-	"version": "1.0.1",
+	"version": "1.0.3",
 	"description": "Hierarchical matrices for native notes, properties, links, and relation editing.",
 	"private": true,
 	"type": "module",
 	"scripts": {
 		"dev": "node esbuild.config.mjs",
-		"build": "npm test && tsc --noEmit && node esbuild.config.mjs production",
+		"build": "tsc --noEmit && node esbuild.config.mjs production",
 		"test": "vitest run --coverage",
 		"test:watch": "vitest",
+		"verify": "npm test && npm run build",
 		"generate:test-vault": "node scripts/generate-test-vault.mjs",
-		"performance:acceptance": "npm run build && node scripts/performance-acceptance.mjs"
+		"performance:acceptance": "npm run verify && node scripts/performance-acceptance.mjs"
 	},
 	"devDependencies": {
 		"@types/jsdom": "^30.0.0",

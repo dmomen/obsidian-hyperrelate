@@ -4,8 +4,8 @@
 
 **Hierarchical, editable matrices for native Obsidian notes, properties, and links.**
 
-![Version](https://img.shields.io/badge/version-1.0.1-7c3aed)
-![Obsidian](https://img.shields.io/badge/Obsidian-1.6.6%2B-7c3aed)
+![Version](https://img.shields.io/badge/version-1.0.3-7c3aed)
+![Obsidian](https://img.shields.io/badge/Obsidian-1.13.0%2B-7c3aed)
 ![Platform](https://img.shields.io/badge/platform-desktop-6e56cf)
 
 </div>
@@ -17,7 +17,7 @@ Your Markdown files remain the source of truth. HyperRelate reads native wikilin
 ![HyperRelate matrix showing people, native properties, and related research notes](./images/screenshot.png)
 
 > [!IMPORTANT]
-> HyperRelate requires **desktop Obsidian 1.6.6 or newer**. Mobile support is not included.
+> HyperRelate requires **desktop Obsidian 1.13.0 or newer**. Mobile support is not included.
 
 ## The main feature: relation matrices
 
@@ -209,6 +209,7 @@ HyperRelate creates a uniquely named `.md` or `.html` file beside the matrix and
 - Folders define structural hierarchy.
 - Version 2 `.hr` YAML files store portable matrix definitions, display settings, and custom row order. Unknown fields survive normal document updates.
 - Plugin settings, local expansion state, and pending write journals stay in Obsidian's plugin data.
+- HyperRelate enumerates vault file and folder paths to build its in-memory graph and provide note selection. Initial indexing uses Obsidian metadata caches and does not read every Markdown body.
 
 The core plugin makes no network requests and collects no telemetry. It does not require Bases, Dataview, another community plugin, or a hosted service.
 
@@ -278,6 +279,6 @@ npm test
 npm run build
 ```
 
-`npm test` runs the Vitest suite with coverage gates. `npm run build` runs those tests, checks TypeScript, and creates the production bundle.
+`npm run build` checks TypeScript and creates the production bundle. `npm test` runs the Vitest suite with coverage gates. Run `npm run verify` for the complete test and build gate. Releases use Node.js 22.22.2 and run the same full gate.
 
 For a larger disposable vault, run `npm run generate:test-vault` and open `.tmp/test-vault` in desktop Obsidian. Exercise note writes only in the bundled fixture, the generated vault, or another disposable vault.

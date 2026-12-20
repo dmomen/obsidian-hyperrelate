@@ -1,6 +1,5 @@
 import {
 	App,
-	ButtonComponent,
 	FuzzySuggestModal,
 	Menu,
 	Modal,
@@ -16,14 +15,6 @@ interface NoteNameOptions {
 	initialName?: string;
 	onSubmit: (name: string) => void;
 }
-
-const setDestructiveButton = (button: ButtonComponent): void => {
-	if (typeof button.setDestructive === "function") {
-		button.setDestructive();
-		return;
-	}
-	button.buttonEl.classList.add("mod-warning");
-};
 
 class NoteNameModal extends Modal {
 	private name: string;
@@ -88,15 +79,11 @@ class ConfirmationModal extends Modal {
 		this.contentEl.createEl("p", { text: this.message });
 		new Setting(this.contentEl)
 			.addButton((button) => button.setButtonText("Cancel").onClick(() => this.close()))
-			.addButton((button) => {
-				button.setButtonText(this.confirmLabel);
-				setDestructiveButton(button);
-				button.onClick(() => {
-					this.settled = true;
-					this.resolve(true);
-					this.close();
-				});
-			});
+			.addButton((button) => button.setButtonText(this.confirmLabel).setDestructive().onClick(() => {
+				this.settled = true;
+				this.resolve(true);
+				this.close();
+			}));
 	}
 
 	override onClose(): void {
@@ -155,11 +142,7 @@ class NativeOrderModal extends Modal {
 		});
 		new Setting(this.contentEl)
 			.addButton((button) => button.setButtonText("Cancel").onClick(() => this.close()))
-			.addButton((button) => {
-				button.setButtonText("Discard custom order");
-				setDestructiveButton(button);
-				button.onClick(() => this.choose("discard"));
-			})
+			.addButton((button) => button.setButtonText("Discard custom order").setDestructive().onClick(() => this.choose("discard")))
 			.addButton((button) => button.setButtonText("Retain custom order").setCta().onClick(() => this.choose("retain")));
 	}
 

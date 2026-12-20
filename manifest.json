@@ -1,8 +1,8 @@
 {
 	"id": "hyperrelate",
 	"name": "HyperRelate",
-	"version": "1.0.1",
-	"minAppVersion": "1.6.6",
+	"version": "1.0.3",
+	"minAppVersion": "1.13.0",
 	"description": "Hierarchical matrices for native notes, properties, links, and relation editing.",
 	"author": "HyperRelate",
 	"isDesktopOnly": true

@@ -19,19 +19,14 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 22.22.2
           cache: npm
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Build and test
-        run: npm run build
-
-      - name: Upload release assets
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ github.event.release.tag_name }}" main.js manifest.json styles.css --clobber
+      - name: Test and build
+        run: npm run verify
 
       - name: Attest release assets
         uses: actions/attest@v4
@@ -40,3 +35,8 @@ jobs:
             main.js
             manifest.json
             styles.css
+
+      - name: Upload release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" main.js manifest.json styles.css --clobber
