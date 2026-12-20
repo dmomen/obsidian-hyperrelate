@@ -1,7 +1,8 @@
 import { Notice, parseYaml, stringifyYaml, TextFileView, WorkspaceLeaf } from "obsidian";
-import { useSyncExternalStore } from "react";
+import { useId, useSyncExternalStore } from "react";
 import { createRoot, Root } from "react-dom/client";
 import { HrDocumentStore } from "./document";
+import { MatrixEditor } from "./matrix-editor";
 import { MatrixView } from "./matrix-view";
 import type {
 	DocumentDiagnostic,
@@ -15,7 +16,7 @@ import type HyperRelatePlugin from "../main";
 
 export const HYPERRELATE_VIEW_TYPE = "hyperrelate-matrix";
 
-type ViewMode = "matrix" | "source";
+type ViewMode = "matrix" | "editor" | "source";
 
 interface HrViewState {
 	data: string;
@@ -35,19 +36,23 @@ const diagnosticsText = (diagnostic: DocumentDiagnostic): string => {
 };
 
 const HrViewRoot = ({ view }: { view: HrTextFileView }) => {
+	const modeLabelId = useId();
+	const sourceLabelId = useId();
 	const state = useSyncExternalStore(view.subscribe, view.getSnapshot);
 	const documentPath = view.file?.path ?? "";
 	const validDocument = state.parsed.status === "valid" ? state.parsed.document : undefined;
 	const title = validDocument?.name || view.file?.basename || "HyperRelate";
 	const documentControls = (
 		<div className="hyperrelate-document-controls">
-			<div className="hyperrelate-title" title={title}>
+			<div className="hyperrelate-title">
 				{title}
 			</div>
-			<div className="hyperrelate-mode-buttons" role="group" aria-label="Document mode">
+			<div className="hyperrelate-mode-buttons" role="group" aria-labelledby={modeLabelId}>
+				<span id={modeLabelId} className="hyperrelate-sr-only">Document mode</span>
 				<button
 					type="button"
 					className={state.mode === "matrix" ? "is-active" : ""}
+					aria-pressed={state.mode === "matrix"}
 					disabled={!validDocument}
 					onClick={() => view.setMode("matrix")}
 				>
@@ -55,7 +60,17 @@ const HrViewRoot = ({ view }: { view: HrTextFileView }) => {
 				</button>
 				<button
 					type="button"
+					className={state.mode === "editor" ? "is-active" : ""}
+					aria-pressed={state.mode === "editor"}
+					disabled={!validDocument}
+					onClick={() => view.setMode("editor")}
+				>
+					Editor
+				</button>
+				<button
+					type="button"
 					className={state.mode === "source" ? "is-active" : ""}
+					aria-pressed={state.mode === "source"}
 					onClick={() => view.setMode("source")}
 				>
 					YAML source
@@ -70,7 +85,7 @@ const HrViewRoot = ({ view }: { view: HrTextFileView }) => {
 			{!showMatrix && <div className="hyperrelate-toolbar">{documentControls}</div>}
 			{state.externalData !== undefined && (
 				<div className="hyperrelate-conflict" role="alert">
-					<span>The file changed externally. Your unsaved source is still here.</span>
+					<span>The file changed externally. Your unsaved changes are still here.</span>
 					<button type="button" onClick={() => void view.reloadExternal()}>Reload external changes</button>
 					<button type="button" onClick={() => void view.keepLocalChanges()}>Keep my changes</button>
 				</div>
@@ -87,14 +102,24 @@ const HrViewRoot = ({ view }: { view: HrTextFileView }) => {
 			{state.parsed.status === "unsupported" && (
 				<div className="hyperrelate-readonly">This document is read-only because its version or type is not supported.</div>
 			)}
+			<span id={sourceLabelId} className="hyperrelate-sr-only">YAML source</span>
 			{state.mode === "source" || !validDocument ? (
 				<textarea
 					className="hyperrelate-source"
-					aria-label="YAML source"
+					aria-labelledby={sourceLabelId}
 					spellCheck={false}
 					readOnly={state.parsed.status === "unsupported"}
 					value={state.data}
 					onChange={(event) => view.changeSource(event.currentTarget.value)}
+				/>
+			) : state.mode === "editor" ? (
+				<MatrixEditor
+					key={documentPath}
+					document={validDocument}
+					graph={view.plugin.graph}
+					settings={state.settings}
+					canEdit={state.externalData === undefined}
+					onChange={(document) => view.changeDocument(document)}
 				/>
 			) : (
 				<MatrixView
@@ -205,7 +230,9 @@ export class HrTextFileView extends TextFileView {
 		this.data = data;
 		this.sourceData = data;
 		this.parsed = this.documentStore.parse(data);
-		this.mode = this.parsed.status === "valid" && (clear || previousMode === "matrix") ? "matrix" : "source";
+		this.mode = this.parsed.status === "valid" && (clear || previousMode !== "source")
+			? clear ? "matrix" : previousMode
+			: "source";
 		this.dirty = false;
 		this.externalData = undefined;
 		this.emit();
@@ -246,7 +273,7 @@ export class HrTextFileView extends TextFileView {
 	getSnapshot = (): HrViewState => this.state;
 
 	setMode(mode: ViewMode): void {
-		if (mode === "matrix" && this.parsed.status !== "valid") {
+		if (mode !== "source" && this.parsed.status !== "valid") {
 			return;
 		}
 		this.mode = mode;
@@ -279,7 +306,7 @@ export class HrTextFileView extends TextFileView {
 			this.data = externalData;
 			this.sourceData = externalData;
 			this.parsed = this.documentStore.parse(externalData);
-			this.mode = this.parsed.status === "valid" && previousMode === "matrix" ? "matrix" : "source";
+			this.mode = this.parsed.status === "valid" && previousMode !== "source" ? previousMode : "source";
 			this.externalData = undefined;
 			this.dirty = false;
 			this.emit();
@@ -294,6 +321,13 @@ export class HrTextFileView extends TextFileView {
 		}
 		this.externalData = undefined;
 		await this.save();
+	}
+
+	changeDocument(document: MatrixDocument): void {
+		if (this.parsed.status !== "valid") {
+			return;
+		}
+		this.updateDocument(document);
 	}
 
 	changeColumnWidth(key: string, width: number): void {

@@ -583,10 +583,7 @@ export const resolveDocumentLinks = (
 	};
 };
 
-export const getColumnLabel = (column: MatrixColumn): string => {
-	if (column.name) {
-		return column.name;
-	}
+export const getColumnLabelWithoutName = (column: MatrixColumn): string => {
 	switch (column.type) {
 		case "file":
 		case "property":
@@ -596,4 +593,162 @@ export const getColumnLabel = (column: MatrixColumn): string => {
 		case "relation":
 			return "Relation";
 	}
+};
+
+export const getColumnLabel = (column: MatrixColumn): string =>
+	column.name || getColumnLabelWithoutName(column);
+
+type MatrixColumnType = MatrixColumn["type"];
+
+const KNOWN_COLUMN_FIELDS = new Set([
+	"key",
+	"type",
+	"name",
+	"property",
+	"direction",
+	"filters",
+	"root",
+	"match",
+	"required",
+	"requiredSources",
+	"requiredTargets",
+	"displayProperties",
+	"propagation",
+	"presentation",
+]);
+
+const makeColumn = (
+	key: string,
+	type: MatrixColumnType,
+	name?: string,
+	preserved: UnknownRecord = {},
+): MatrixColumn => {
+	const common = {
+		...preserved,
+		key,
+		...(name === undefined ? {} : { name }),
+	};
+	switch (type) {
+		case "file":
+			return { ...common, type, property: "name" };
+		case "property":
+			return { ...common, type, property: "status" };
+		case "linked-notes":
+			return { ...common, type, direction: "outgoing" };
+		case "relation":
+			return { ...common, type };
+	}
+};
+
+export const addMatrixColumn = (
+	document: MatrixDocument,
+	type: MatrixColumnType,
+): MatrixDocument => {
+	const base = type === "linked-notes" ? "links" : type;
+	const keys = new Set(document.columns.map((column) => column.key));
+	let key = base;
+	let suffix = 2;
+	while (keys.has(key)) {
+		key = `${base}-${suffix}`;
+		suffix += 1;
+	}
+	return { ...document, columns: [...document.columns, makeColumn(key, type)] };
+};
+
+const withColumnsAndWidthKey = (
+	document: MatrixDocument,
+	columns: Array<MatrixColumn>,
+	previousKey: string,
+	nextKey?: string,
+): MatrixDocument => {
+	const widths = document.settings?.columnWidths;
+	const previousWidth = widths?.[previousKey];
+	if (!widths || typeof previousWidth !== "number") {
+		return { ...document, columns };
+	}
+	const columnWidths = createNullRecord<number>();
+	for (const [key, width] of Object.entries(widths)) {
+		if (key !== previousKey) {
+			columnWidths[key] = width;
+		}
+	}
+	if (nextKey !== undefined) {
+		columnWidths[nextKey] = previousWidth;
+	}
+	return {
+		...document,
+		columns,
+		settings: { ...document.settings, columnWidths },
+	};
+};
+
+export const renameMatrixColumn = (
+	document: MatrixDocument,
+	index: number,
+	name: string,
+): MatrixDocument => {
+	const column = document.columns[index];
+	const key = name.trim();
+	if (!column || !key || document.columns.some((candidate, candidateIndex) =>
+		candidateIndex !== index && candidate.key === key,
+	)) {
+		return document;
+	}
+	const columns = document.columns.map((candidate, candidateIndex) =>
+		candidateIndex === index ? { ...candidate, key } : candidate,
+	);
+	return withColumnsAndWidthKey(document, columns, column.key, key);
+};
+
+export const changeMatrixColumnType = (
+	document: MatrixDocument,
+	index: number,
+	type: MatrixColumnType,
+): MatrixDocument => {
+	const column = document.columns[index];
+	if (!column || column.type === type) {
+		return document;
+	}
+	const preserved = Object.fromEntries(
+		Object.entries(column).filter(([key]) => !KNOWN_COLUMN_FIELDS.has(key)),
+	);
+	const columns = document.columns.map((candidate, candidateIndex) =>
+		candidateIndex === index
+			? makeColumn(column.key, type, column.name, preserved)
+			: candidate,
+	);
+	return { ...document, columns };
+};
+
+export const moveMatrixColumn = (
+	document: MatrixDocument,
+	index: number,
+	offset: number,
+): MatrixDocument => {
+	const target = index + offset;
+	if (!document.columns[index] || !document.columns[target]) {
+		return document;
+	}
+	const columns = [...document.columns];
+	const [column] = columns.splice(index, 1);
+	if (!column) {
+		return document;
+	}
+	columns.splice(target, 0, column);
+	return { ...document, columns };
+};
+
+export const removeMatrixColumn = (
+	document: MatrixDocument,
+	index: number,
+): MatrixDocument => {
+	const column = document.columns[index];
+	if (!column) {
+		return document;
+	}
+	return withColumnsAndWidthKey(
+		document,
+		document.columns.filter((_, candidateIndex) => candidateIndex !== index),
+		column.key,
+	);
 };

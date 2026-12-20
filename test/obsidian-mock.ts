@@ -205,6 +205,10 @@ export const setIcon = (element: HTMLElement, icon: string): void => {
 	element.dataset.icon = icon;
 };
 
+export const setTooltip = (element: HTMLElement, tooltip: string): void => {
+	element.dataset.tooltip = tooltip;
+};
+
 export const normalizePath = (path: string): string => {
 	const normalized = path.replace(/\\/g, "/").replace(/\/+/g, "/").replace(/^\.\//, "").replace(/\/$/, "");
 	return normalized || "/";

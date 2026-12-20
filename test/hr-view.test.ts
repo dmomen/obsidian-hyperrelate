@@ -48,6 +48,23 @@ const matrixDocument = (name: string): MatrixDocument => ({
 	],
 });
 
+const setInput = async (input: HTMLInputElement, value: string): Promise<void> => {
+	const setter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")?.set;
+	await act(async () => {
+		setter?.call(input, value);
+		input.dispatchEvent(new Event("input", { bubbles: true }));
+		await Promise.resolve();
+	});
+};
+
+const nameInput = (view: HrTextFileView): HTMLInputElement => {
+	const input = view.contentEl.querySelector(".hyperrelate-editor-section input");
+	if (!(input instanceof HTMLInputElement)) {
+		throw new Error("Missing visual matrix name input.");
+	}
+	return input;
+};
+
 const views = new Set<HrTextFileView>();
 
 const createView = (options: {
@@ -185,5 +202,58 @@ describe("HrTextFileView shared document state", () => {
 		expect(view.getSnapshot().data).toBe(local);
 		expect(view.getSnapshot().externalData).toBeUndefined();
 		expect(view.getSnapshot().dirty).toBe(false);
+	});
+
+	it("shares visual edits with YAML and retains Editor mode across external updates and reloads", async () => {
+		const initial = JSON.stringify(matrixDocument("Initial"));
+		const external = JSON.stringify(matrixDocument("External"));
+		const nextExternal = JSON.stringify(matrixDocument("Next external"));
+		const { view, read } = createView();
+		view.requestSave = vi.fn();
+		read.mockResolvedValue(nextExternal);
+		await act(async () => view.onOpen());
+		await act(async () => view.setViewData(initial, true));
+		await act(async () => view.setMode("editor"));
+		expect(view.contentEl.querySelector(".hyperrelate-editor")).not.toBeNull();
+		const editorMode = [...view.contentEl.querySelectorAll("button")].find((button) => button.textContent === "Editor");
+		const matrixMode = [...view.contentEl.querySelectorAll("button")].find((button) => button.textContent === "Matrix");
+		expect(editorMode?.getAttribute("aria-pressed")).toBe("true");
+		expect(matrixMode?.getAttribute("aria-pressed")).toBe("false");
+		await setInput(nameInput(view), "Visual draft");
+		expect(JSON.parse(view.getSnapshot().data).name).toBe("Visual draft");
+		expect(view.getSnapshot().mode).toBe("editor");
+		expect(view.getSnapshot().dirty).toBe(true);
+		expect(view.requestSave).toHaveBeenCalled();
+		await act(async () => view.setMode("source"));
+		expect(view.contentEl.querySelector("textarea")?.value).toContain("Visual draft");
+		await act(async () => view.setMode("editor"));
+		await act(async () => view.save());
+		await act(async () => view.setViewData(external, false));
+		expect(view.getSnapshot().mode).toBe("editor");
+		expect(nameInput(view).value).toBe("External");
+		await setInput(nameInput(view), "Local visual draft");
+		await act(async () => view.setViewData(nextExternal, false));
+		expect(view.getSnapshot().externalData).toBe(nextExternal);
+		expect(view.contentEl.querySelector("fieldset")?.disabled).toBe(true);
+		expect(JSON.parse(view.getSnapshot().data).name).toBe("Local visual draft");
+		await act(async () => view.reloadExternal());
+		expect(view.getSnapshot().mode).toBe("editor");
+		expect(view.getSnapshot().externalData).toBeUndefined();
+		expect(nameInput(view).value).toBe("Next external");
+		expect(read).toHaveBeenCalled();
+	});
+
+	it("keeps invalid YAML in source mode without opening the visual editor", async () => {
+		const { view } = createView();
+		await act(async () => view.onOpen());
+		await act(async () => view.setViewData(JSON.stringify(matrixDocument("Initial")), true));
+		await act(async () => view.setMode("source"));
+		await act(async () => view.changeSource("{"));
+		await act(async () => view.setMode("editor"));
+		expect(view.getSnapshot().mode).toBe("source");
+		expect(view.getSnapshot().data).toBe("{");
+		const editorButton = [...view.contentEl.querySelectorAll("button")].find((button) => button.textContent === "Editor");
+		expect(editorButton?.disabled).toBe(true);
+		expect(view.contentEl.querySelector(".hyperrelate-editor")).toBeNull();
 	});
 });

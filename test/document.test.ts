@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
+	addMatrixColumn,
+	changeMatrixColumnType,
 	extractLinkpath,
 	getColumnLabel,
+	getColumnLabelWithoutName,
 	HrDocumentStore,
+	moveMatrixColumn,
+	removeMatrixColumn,
+	renameMatrixColumn,
 	resolveDocumentLinks,
 } from "../src/document";
 import type { MatrixColumn, MatrixDocument } from "../src/model";
@@ -387,6 +393,7 @@ describe("document link utilities", () => {
 			"Relation",
 			"Custom",
 		]);
+		expect(getColumnLabelWithoutName({ key: "named", type: "relation", name: "Custom" })).toBe("Relation");
 	});
 });
 
@@ -593,5 +600,66 @@ describe("Advanced relation documents", () => {
 			"columns[0].propagation must be an object.",
 			"columns[0].presentation must be an object.",
 		]));
+	});
+});
+
+describe("Visual matrix document operations", () => {
+	it("adds columns with unique keys and valid type defaults", () => {
+		const withFile = addMatrixColumn(validDocument(), "file");
+		const withLinks = addMatrixColumn(withFile, "linked-notes");
+		const withProperty = addMatrixColumn(withLinks, "property");
+		const withRelation = addMatrixColumn(withProperty, "relation");
+		expect(withRelation.columns.slice(-4)).toEqual([
+			{ key: "file", type: "file", property: "name" },
+			{ key: "links-2", type: "linked-notes", direction: "outgoing" },
+			{ key: "property", type: "property", property: "status" },
+			{ key: "relation-2", type: "relation" },
+		]);
+		expect(createStore().parse(stringify(withRelation)).status).toBe("valid");
+	});
+
+	it("renames keys safely and migrates their configured widths", () => {
+		const document = validDocument();
+		const renamed = renameMatrixColumn(document, 1, "  state  ");
+		expect(renamed.columns[1]?.key).toBe("state");
+		expect(renamed.settings?.columnWidths).toEqual({ name: 200 });
+		expect(renameMatrixColumn(document, 1, "name")).toBe(document);
+		expect(renameMatrixColumn(document, 1, " ")).toBe(document);
+		const withWidth = {
+			...document,
+			settings: { ...document.settings, columnWidths: { status: 180 } },
+		};
+		const safe = renameMatrixColumn(withWidth, 1, "__proto__");
+		expect(safe.settings?.columnWidths?.["__proto__"]).toBe(180);
+		expect(Object.getPrototypeOf(safe.settings?.columnWidths)).toBeNull();
+	});
+
+	it("changes column types without retaining obsolete fields or dropping unknown data", () => {
+		const changed = changeMatrixColumnType(validDocument(), 3, "property");
+		expect(changed.columns[3]).toEqual({
+			key: "relation",
+			type: "property",
+			property: "status",
+			futureRelation: { retain: true },
+		});
+		expect(changeMatrixColumnType(changed, 3, "property")).toBe(changed);
+		expect(changeMatrixColumnType(changed, 99, "file")).toBe(changed);
+	});
+
+	it("reorders and removes columns with their width entries", () => {
+		const document = {
+			...validDocument(),
+			settings: {
+				...validDocument().settings,
+				columnWidths: { name: 200, status: 180 },
+			},
+		};
+		const moved = moveMatrixColumn(document, 1, -1);
+		expect(moved.columns.slice(0, 2).map((column) => column.key)).toEqual(["status", "name"]);
+		expect(moveMatrixColumn(moved, 0, -1)).toBe(moved);
+		const removed = removeMatrixColumn(moved, 0);
+		expect(removed.columns.some((column) => column.key === "status")).toBe(false);
+		expect(removed.settings?.columnWidths).toEqual({ name: 200 });
+		expect(removeMatrixColumn(removed, 99)).toBe(removed);
 	});
 });

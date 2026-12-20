@@ -100,9 +100,23 @@ Open the `.hr` file from Obsidian's file explorer. HyperRelate displays the matr
 - Expand relation-column folders to compare individual project contexts.
 - Hover over a cell or focus it with the keyboard to reveal **Add note** and **Link note**.
 - Open a row note or result through its native link, hover preview, or action menu.
-- Switch between **Matrix** and **YAML source** in the toolbar to change the document.
+- Switch between **Matrix**, **Editor**, and **YAML source** in the toolbar.
 
 HyperRelate opens invalid YAML in source mode and reports source locations when available. It does not replace invalid source with defaults.
+
+### Visual matrix editor
+
+Choose **Editor** to configure the complete version 2 document through structured controls:
+
+- Select folder, flat-query, or placed-query rows, then add top-level filters and ordered sort definitions.
+- Add, rename, reorder, change, and remove file, property, linked-notes, and relation columns.
+- Edit every filter list, native property or file condition, and nested `and`, `or`, and `not` group. Condition values use YAML syntax so strings, numbers, booleans, lists, and objects retain their types.
+- Configure required relation context, candidate filters, display properties, propagation, presentation queries, result display, and column widths.
+- Override frozen-column and context-note display defaults for the current matrix.
+
+Valid changes autosave through the same draft and conflict lifecycle as YAML source. Incomplete required values stay local until valid, and external-change conflicts disable visual editing. Unknown YAML fields remain preserved. Manage custom row positions in **Matrix** mode.
+
+Descriptions appear only in info-icon tooltips beside labels, keeping form controls aligned. Ordinary inputs, buttons, and the editor container use non-tooltip accessibility labels and do not show hover text. Column display names appear only in column headers; dependent controls use type or property-based labels without repeating the display name. Select controls use Obsidian's native dropdown appearance, including the arrow icon. Add actions use accent buttons. Result card properties can be reordered with inline drag handles or with Up and Down Arrow on a focused handle.
 
 ## Four column types
 
@@ -261,7 +275,6 @@ Open `test/fixtures/smoke-vault` as a disposable Obsidian vault and start with [
 ## Current limits
 
 - Matrix documents use version 2. Version 1 documents remain read-only and require manual conversion.
-- You author columns and queries in YAML. The plugin does not provide a graphical column builder.
 - Missing, nested, mixed-type, empty, and non-finite property values require the standard Obsidian editor.
 - Directed multi-note writes and bulk operations are not atomic. Directed writes provide journal-based recovery, and bulk operations report each result.
 - Custom order applies to row siblings and changes presentation only.
