@@ -2,7 +2,7 @@
 
 # HyperRelate
 
-**Hierarchical, editable matrices for native Obsidian notes, properties, and links.**
+**See how your Obsidian notes connect in one editable table.**
 
 ![Version](https://img.shields.io/badge/version-1.1.1-7c3aed)
 ![Obsidian](https://img.shields.io/badge/Obsidian-1.13.0%2B-7c3aed)
@@ -10,31 +10,50 @@
 
 </div>
 
-HyperRelate turns folders of notes into rows and relation columns. Each populated cell contains the notes that connect those contexts. A research vault can show people as rows, projects as columns, and the research or design notes linking each pair as results.
+HyperRelate is a desktop Obsidian plugin that helps you see and build relationships between your notes. You choose the rows and columns, and HyperRelate fills the cells with the notes that connect them.
 
-Your Markdown files remain the source of truth. HyperRelate reads native wikilinks, Markdown links, YAML frontmatter, note embeds, and the vault folder tree. It requires no database, Dataview, server, account, or custom note IDs.
+For example, a research vault can show **people as rows**, **projects as columns**, and the **research notes linking each person to each project** in the cells. You can see the relationships in one place instead of reconstructing them from folders, search results, and backlinks.
+
+## What can you use it for?
+
+- **Research:** Connect people, projects, sources, experiments, and evidence.
+- **Meetings and decisions:** See which decision notes belong to a meeting, team, or project.
+- **Learning and analysis:** Map ideas through notes that explain how they relate.
+- **Everyday note-taking:** Browse direct links, edit note properties, and create connections without leaving the table.
+
+Your notes remain ordinary Markdown files. HyperRelate works with the links, properties, and folders you already have, so your data stays portable and Obsidian keeps working as usual. There is no database, server, account, or custom note ID to set up.
+
+## A simple example
+
+Suppose your vault contains notes about Ada Lovelace and the Analytical Engine. A third note, **Notes on the Analytical Engine**, describes her research and links to both. HyperRelate can show that connecting note where Ada's row meets the Analytical Engine column:
+
+| Person | Analytical Engine |
+| --- | --- |
+| **Ada Lovelace** | **Notes on the Analytical Engine**<br>Research · 1843 |
+
+Instead of only knowing that two notes are connected, you can see the note that explains how they relate. Create a connecting note directly from a cell, link an existing note, or open it in the standard Obsidian editor. You can also remove a relationship after confirmation.
 
 ![HyperRelate matrix showing people, native properties, and related research notes](./images/screenshot.png)
 
 > [!IMPORTANT]
 > HyperRelate requires **desktop Obsidian 1.13.0 or newer**. Mobile support is not included.
 
-## The main feature: relation matrices
+> **Looking for the full HyperRelate platform?** [hyperrelate.com](https://hyperrelate.com/) offers a much richer and fuller implementation of the same idea, including collaborative hypergraph workspaces and multiple views. This repository focuses on the standalone desktop Obsidian plugin and native Markdown notes.
 
-A direct link between a person and a project records a connection. An intermediate note can explain that connection through a particular contribution, decision, experiment, or piece of evidence.
+## Advanced: relation matrices and hyperedges
+
+A normal link connects two notes. Real-world facts often involve more: several people, a research output, a funding source, and a meeting can all belong to one relationship.
+
+In graph terminology, a **hyperedge** is a single relationship that can connect any number of items at once. HyperRelate represents a hyperedge with a **result note**. The note's native links identify the participants, while its body and properties hold the explanation, evidence, and other details of their relationship. A relation matrix is a configurable view of those notes, not a second copy of your data.
+
+A directed contribution can connect a person, a result note, and a project:
 
 ```text
 Ada Lovelace -> Notes on the Analytical Engine -> Analytical Engine
      row                  result note                 column
 ```
 
-HyperRelate finds this `source -> result -> target` pattern through ordinary Obsidian links. The result note appears where the person row meets the project column:
-
-| Person | Analytical Engine |
-| --- | --- |
-| **Ada Lovelace** | **Notes on the Analytical Engine**<br>Research · 1843 |
-
-You can create the result note from that cell. HyperRelate writes the native links, updates the matrix, and lets you open the note in the standard Obsidian editor. You can also link an existing note, remove a relationship after confirmation, or inspect the result without leaving the matrix.
+HyperRelate finds this `source -> result -> target` pattern through ordinary Obsidian links and displays the result note where the person row meets the project column. Required source, target, or undirected context notes can add more participants to the same hyperedge.
 
 Relations support two interpretations:
 
