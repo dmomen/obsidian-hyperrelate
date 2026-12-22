@@ -4,7 +4,7 @@
 
 **See how your Obsidian notes connect in one editable table.**
 
-![Version](https://img.shields.io/badge/version-1.1.1-7c3aed)
+![Version](https://img.shields.io/badge/version-1.1.2-7c3aed)
 ![Obsidian](https://img.shields.io/badge/Obsidian-1.13.0%2B-7c3aed)
 ![Platform](https://img.shields.io/badge/platform-desktop-6e56cf)
 
