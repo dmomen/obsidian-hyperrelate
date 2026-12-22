@@ -640,11 +640,7 @@ const makeColumn = (
 	}
 };
 
-export const addMatrixColumn = (
-	document: MatrixDocument,
-	type: MatrixColumnType,
-): MatrixDocument => {
-	const base = type === "linked-notes" ? "links" : type;
+const uniqueColumnKey = (document: MatrixDocument, base: string): string => {
 	const keys = new Set(document.columns.map((column) => column.key));
 	let key = base;
 	let suffix = 2;
@@ -652,8 +648,32 @@ export const addMatrixColumn = (
 		key = `${base}-${suffix}`;
 		suffix += 1;
 	}
+	return key;
+};
+
+export const addMatrixColumn = (
+	document: MatrixDocument,
+	type: MatrixColumnType,
+): MatrixDocument => {
+	const base = type === "linked-notes" ? "links" : type;
+	const key = uniqueColumnKey(document, base);
 	return { ...document, columns: [...document.columns, makeColumn(key, type)] };
 };
+
+export const addMatrixNoteColumn = (
+	document: MatrixDocument,
+	name: string,
+	targetLink: string,
+): MatrixDocument => ({
+	...document,
+	columns: [...document.columns, {
+		key: uniqueColumnKey(document, "relation"),
+		type: "relation",
+		name,
+		direction: "directed",
+		requiredTargets: [targetLink],
+	}],
+});
 
 const withColumnsAndWidthKey = (
 	document: MatrixDocument,

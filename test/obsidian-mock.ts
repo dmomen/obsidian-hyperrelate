@@ -171,19 +171,47 @@ export class Setting {
 	}
 }
 
+interface MenuItemFixture {
+	title: string;
+	icon: string;
+	onClick: () => void;
+}
+
+interface MenuItemControl {
+	setTitle: (title: string) => MenuItemControl;
+	setIcon: (icon: string) => MenuItemControl;
+	onClick: (handler: () => void) => MenuItemControl;
+}
+
 export class Menu {
-	addItem(callback: (item: {
-		setTitle: (title: string) => unknown;
-		setIcon: (icon: string) => unknown;
-		onClick: (handler: () => void) => unknown;
-	}) => void): this {
-		callback({
-			setTitle: () => ({}),
-			setIcon: () => ({}),
-			onClick: () => ({}),
-		});
+	static readonly instances: Array<Menu> = [];
+	readonly items: Array<MenuItemFixture> = [];
+
+	constructor() {
+		Menu.instances.push(this);
+	}
+
+	addItem(callback: (item: MenuItemControl) => void): this {
+		const item: MenuItemFixture = { title: "", icon: "", onClick: () => undefined };
+		const control: MenuItemControl = {
+			setTitle: (title) => {
+				item.title = title;
+				return control;
+			},
+			setIcon: (icon) => {
+				item.icon = icon;
+				return control;
+			},
+			onClick: (handler) => {
+				item.onClick = handler;
+				return control;
+			},
+		};
+		callback(control);
+		this.items.push(item);
 		return this;
 	}
+
 	showAtMouseEvent(_event: MouseEvent): void {}
 }
 

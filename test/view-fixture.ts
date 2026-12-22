@@ -115,6 +115,7 @@ export const matrixProps = (
 	onExpansionChange: vi.fn(),
 	onColumnWidthChange: vi.fn(),
 	canEditDocument: true,
+	onDocumentChange: vi.fn(),
 	onRowsChange: vi.fn(),
 	...overrides,
 });

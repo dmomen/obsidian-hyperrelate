@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
 	addMatrixColumn,
+	addMatrixNoteColumn,
 	changeMatrixColumnType,
 	extractLinkpath,
 	getColumnLabel,
@@ -616,6 +617,22 @@ describe("Visual matrix document operations", () => {
 			{ key: "relation-2", type: "relation" },
 		]);
 		expect(createStore().parse(stringify(withRelation)).status).toBe("valid");
+	});
+
+	it("adds a uniquely keyed directed relation column for a fixed note", () => {
+		const document = validDocument();
+		const withTarget = addMatrixNoteColumn(document, "Target", "[[Target]]");
+		expect(withTarget.columns[withTarget.columns.length - 1]).toEqual({
+			key: "relation-2",
+			type: "relation",
+			name: "Target",
+			direction: "directed",
+			requiredTargets: ["[[Target]]"],
+		});
+		const withOther = addMatrixNoteColumn(withTarget, "Other", "[[Other]]");
+		expect(withOther.columns[withOther.columns.length - 1]?.key).toBe("relation-3");
+		expect(document.columns).toHaveLength(4);
+		expect(createStore().parse(stringify(withOther)).status).toBe("valid");
 	});
 
 	it("renames keys safely and migrates their configured widths", () => {

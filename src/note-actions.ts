@@ -175,6 +175,7 @@ export const showNoteActions = (
 	sourcePath: string,
 	event: MouseEvent,
 	onUnlink?: () => void,
+	onAddColumn?: (path: string) => void,
 ): void => {
 	const file = app.vault.getAbstractFileByPath(path);
 	if (!(file instanceof TFile)) {
@@ -185,6 +186,9 @@ export const showNoteActions = (
 	menu.addItem((item) => item.setTitle("Open in note editor").setIcon("file-text").onClick(() => {
 		void app.workspace.openLinkText(path, sourcePath, false);
 	}));
+	if (onAddColumn) {
+		menu.addItem((item) => item.setTitle("Add as column").setIcon("columns-3").onClick(() => onAddColumn(path)));
+	}
 	menu.addItem((item) => item.setTitle("Rename note").setIcon("pencil").onClick(() => {
 		promptForName(app, {
 			title: "Rename note",

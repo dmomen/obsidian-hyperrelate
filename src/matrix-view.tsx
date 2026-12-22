@@ -28,7 +28,7 @@ import {
 	useState,
 	useSyncExternalStore,
 } from "react";
-import { extractLinkpath, resolveDocumentLinks } from "./document";
+import { addMatrixNoteColumn, extractLinkpath, resolveDocumentLinks } from "./document";
 import { matrixToHtml, matrixToMarkdown } from "./export";
 import { isUnknownArray } from "./model";
 import type { VaultGraphStore } from "./graph";
@@ -146,9 +146,10 @@ interface NoteMenuButtonProps {
 	sourcePath: string;
 	variant?: "row" | "result";
 	onUnlink?: () => void;
+	onAddColumn?: (path: string) => void;
 }
 
-const NoteMenuButton = ({ app, writer, path, sourcePath, variant = "row", onUnlink }: NoteMenuButtonProps) => {
+const NoteMenuButton = ({ app, writer, path, sourcePath, variant = "row", onUnlink, onAddColumn }: NoteMenuButtonProps) => {
 	const buttonRef = useRef<HTMLButtonElement>(null);
 	useEffect(() => {
 		if (buttonRef.current) {
@@ -162,7 +163,7 @@ const NoteMenuButton = ({ app, writer, path, sourcePath, variant = "row", onUnli
 			className={`hyperrelate-note-actions hyperrelate-${variant}-note-actions`}
 			aria-label={`Actions for ${path}`}
 			title="Note actions"
-			onClick={(event) => showNoteActions(app, writer, path, sourcePath, event.nativeEvent, onUnlink)}
+			onClick={(event) => showNoteActions(app, writer, path, sourcePath, event.nativeEvent, onUnlink, onAddColumn)}
 		/>
 	);
 };
@@ -684,6 +685,7 @@ interface CellContentProps {
 	onActivate: (key: string) => void;
 	onToggleRow: (key: string, recursive?: boolean) => void;
 	onWriteReport: (results: Array<BulkWriteResult>) => void;
+	onAddColumn?: (path: string, name: string) => void;
 	orderControls?: RowOrderControls;
 }
 
@@ -770,7 +772,13 @@ const CellContent = (props: CellContentProps) => {
 						<span className="hyperrelate-row-warning" title={row.diagnostics.join("\n")}>!</span>
 					)}
 					{row.notePath && (
-						<NoteMenuButton app={props.app} writer={props.writer} path={row.notePath} sourcePath={props.sourcePath} />
+						<NoteMenuButton
+							app={props.app}
+							writer={props.writer}
+							path={row.notePath}
+							sourcePath={props.sourcePath}
+							onAddColumn={props.onAddColumn ? (path) => props.onAddColumn?.(path, row.label) : undefined}
+						/>
 					)}
 				</div>
 			);
@@ -1160,6 +1168,7 @@ export interface MatrixViewProps {
 	onExpansionChange: (state: StoredExpansionState) => void;
 	onColumnWidthChange: (key: string, width: number) => void;
 	canEditDocument: boolean;
+	onDocumentChange: (document: MatrixDocument) => void;
 	onRowsChange: (rows: RowSource) => void;
 }
 
@@ -1176,6 +1185,7 @@ export const MatrixView = ({
 	onExpansionChange,
 	onColumnWidthChange,
 	canEditDocument,
+	onDocumentChange,
 	onRowsChange,
 }: MatrixViewProps) => {
 	const snapshot = useSyncExternalStore(graph.subscribe, graph.read);
@@ -1379,6 +1389,19 @@ export const MatrixView = ({
 			next.add(key);
 		}
 		onExpansionChange({ rows: [...expandedRows], columns: [...next] });
+	};
+	const addNoteColumn = (path: string, name: string): void => {
+		if (!canEditDocument) {
+			return;
+		}
+		const file = app.vault.getAbstractFileByPath(path);
+		if (!(file instanceof TFile)) {
+			new Notice(`The note does not exist: ${path}.`);
+			return;
+		}
+		const targetLink = `[[${app.metadataCache.fileToLinktext(file, documentPath)}]]`;
+		onDocumentChange(addMatrixNoteColumn(document, name, targetLink));
+		setAnnouncement(`Added ${name} as a column.`);
 	};
 	const customOrderEnabled = document.rows.orderMode === "custom";
 	const changeOrderMode = async (): Promise<void> => {
@@ -1851,6 +1874,7 @@ export const MatrixView = ({
 													documentSettings={document.settings}
 												selection={selection}
 												onWriteReport={setBulkReport}
+												onAddColumn={canEditDocument ? addNoteColumn : undefined}
 													activated={activeCells.has(cell.key)}
 													onActivate={onActivate}
 													onToggleRow={onToggleRow}

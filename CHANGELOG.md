@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 1.1.2 - 2026-12-22
+
+### Added
+
+- Add **Add as column** to Name-cell row-note actions. Create a directed relation column named after the selected note and bound to it as the required target.
+
 ## 1.1.1 - 2026-12-20
 
 ### Fixed

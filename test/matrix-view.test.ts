@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { act, createElement } from "react";
 import { createRoot } from "react-dom/client";
 import type { Root } from "react-dom/client";
+import { Menu } from "./obsidian-mock";
 import { MatrixView } from "../src/matrix-view";
 import type { MatrixViewProps } from "../src/matrix-view";
 import type { GraphFixtureInput, NoteFixture } from "./graph-fixture";
@@ -73,6 +74,7 @@ const click = async (element: HTMLElement): Promise<void> => {
 
 beforeEach(() => {
 	IntersectionObserverFixture.instances.length = 0;
+	Menu.instances.length = 0;
 	vi.stubGlobal("IntersectionObserver", IntersectionObserverFixture);
 });
 
@@ -283,6 +285,59 @@ describe("MatrixView activation and native integration", () => {
 			sourcePath: "Matrix.hr",
 			targetEl: link,
 		}));
+	});
+});
+
+describe("MatrixView fixed-note columns", () => {
+	it("adds the row note as a directed relation column from Name-cell actions", async () => {
+		const fixture = createViewFixture({ notes: ["People/Ada.md", "People/Grace.md"] });
+		const onDocumentChange = vi.fn();
+		const props = matrixProps(fixture, { onDocumentChange });
+		const { container } = await render(props);
+		const actions = container.querySelector("button[aria-label='Actions for People/Ada.md']");
+		if (!(actions instanceof HTMLButtonElement)) {
+			throw new Error("Missing row-note actions");
+		}
+		await click(actions);
+		const menu = Menu.instances[Menu.instances.length - 1];
+		if (!menu) {
+			throw new Error("Missing note-actions menu");
+		}
+		expect(menu.items.map((item) => item.title)).toEqual([
+			"Open in note editor",
+			"Add as column",
+			"Rename note",
+			"Move note to trash",
+		]);
+		const addColumn = menu.items.find((item) => item.title === "Add as column");
+		if (!addColumn) {
+			throw new Error("Missing Add as column action");
+		}
+		await act(async () => addColumn.onClick());
+		expect(onDocumentChange).toHaveBeenCalledWith({
+			...props.document,
+			columns: [...props.document.columns, {
+				key: "relation",
+				type: "relation",
+				name: "Ada",
+				direction: "directed",
+				requiredTargets: ["[[People/Ada]]"],
+			}],
+		});
+	});
+
+	it("omits Add as column while document changes are blocked", async () => {
+		const fixture = createViewFixture({ notes: ["A.md"] });
+		const onDocumentChange = vi.fn();
+		const { container } = await render(matrixProps(fixture, { canEditDocument: false, onDocumentChange }));
+		const actions = container.querySelector("button[aria-label='Actions for A.md']");
+		if (!(actions instanceof HTMLButtonElement)) {
+			throw new Error("Missing row-note actions");
+		}
+		await click(actions);
+		const menu = Menu.instances[Menu.instances.length - 1];
+		expect(menu?.items.some((item) => item.title === "Add as column")).toBe(false);
+		expect(onDocumentChange).not.toHaveBeenCalled();
 	});
 });
 

@@ -136,6 +136,7 @@ const HrViewRoot = ({ view }: { view: HrTextFileView }) => {
 					onExpansionChange={(expansion) => view.changeExpansion(expansion)}
 					onColumnWidthChange={(key, width) => view.changeColumnWidth(key, width)}
 					canEditDocument={state.externalData === undefined}
+					onDocumentChange={(document) => view.changeDocument(document)}
 					onRowsChange={(rows) => view.changeRows(rows)}
 				/>
 			)}
